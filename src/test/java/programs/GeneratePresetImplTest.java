@@ -114,6 +114,30 @@ class GeneratePresetImplTest {
     }
 
     @Test
+    void sturdyUnitsStandInFront() {
+        Army army = generator.generate(gameUnits(), 1500);
+
+        for (Unit unit : army.getUnits()) {
+            if (unit.getUnitType().equals("Knight")) {
+                assertEquals(GeneratePresetImpl.FRONT_COLUMN, unit.getxCoordinate());
+            }
+            if (unit.getUnitType().equals("Archer")) {
+                assertTrue(unit.getxCoordinate() < GeneratePresetImpl.FRONT_COLUMN);
+            }
+        }
+    }
+
+    @Test
+    void smallArmyStandsInTheMiddle() {
+        Army army = generator.generate(gameUnits(), 150);
+
+        assertEquals(3, army.getUnits().size());
+        Set<Integer> lines = new HashSet<>();
+        army.getUnits().forEach(unit -> lines.add(unit.getyCoordinate()));
+        assertEquals(Set.of(9, 10, 11), lines);
+    }
+
+    @Test
     void templatesStayUntouched() {
         List<Unit> types = gameUnits();
         Unit knight = types.get(0);

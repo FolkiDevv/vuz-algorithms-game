@@ -5,6 +5,7 @@ import com.battle.heroes.army.Unit;
 import com.battle.heroes.army.programs.GeneratePreset;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class GeneratePresetImpl implements GeneratePreset {
@@ -14,6 +15,7 @@ public class GeneratePresetImpl implements GeneratePreset {
     static final int COLUMNS = 3;
 
     private static final int CAPACITY = COLUMNS * Battlefield.HEIGHT;
+    private static final int[] LINES_FROM_CENTER = linesFromCenter();
 
     @Override
     public Army generate(List<Unit> unitList, int maxPoints) {
@@ -70,15 +72,26 @@ public class GeneratePresetImpl implements GeneratePreset {
     }
 
     private static List<Unit> arrange(List<List<Unit>> squads, int total) {
+        squads.sort(Comparator.comparingInt((List<Unit> squad) -> squad.get(0).getHealth()).reversed());
         List<Unit> units = new ArrayList<>(total);
         for (List<Unit> squad : squads) {
             for (Unit unit : squad) {
                 int place = units.size();
                 unit.setxCoordinate(FRONT_COLUMN - place / Battlefield.HEIGHT);
-                unit.setyCoordinate(place % Battlefield.HEIGHT);
+                unit.setyCoordinate(LINES_FROM_CENTER[place % Battlefield.HEIGHT]);
                 units.add(unit);
             }
         }
         return units;
+    }
+
+    private static int[] linesFromCenter() {
+        int[] lines = new int[Battlefield.HEIGHT];
+        int center = Battlefield.HEIGHT / 2;
+        for (int i = 0; i < lines.length; i++) {
+            int shift = (i + 1) / 2;
+            lines[i] = i % 2 == 0 ? center + shift : center - shift;
+        }
+        return lines;
     }
 }
