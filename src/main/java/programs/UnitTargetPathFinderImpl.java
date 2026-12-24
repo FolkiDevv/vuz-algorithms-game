@@ -14,8 +14,8 @@ public class UnitTargetPathFinderImpl implements UnitTargetPathFinder {
     private static final int CELLS = Battlefield.WIDTH * Battlefield.HEIGHT;
     private static final int UNVISITED = -1;
     private static final int[][] DIRECTIONS = {
-            {1, 0}, {-1, 0}, {0, 1}, {0, -1},
-            {1, 1}, {1, -1}, {-1, 1}, {-1, -1}
+            {1, 1}, {1, -1}, {-1, 1}, {-1, -1},
+            {1, 0}, {-1, 0}, {0, 1}, {0, -1}
     };
 
     @Override

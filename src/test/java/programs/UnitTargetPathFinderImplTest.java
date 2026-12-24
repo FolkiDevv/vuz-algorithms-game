@@ -36,14 +36,13 @@ class UnitTargetPathFinderImplTest {
     }
 
     @Test
-    void shortPathFromTaskExample() {
+    void pathFromTaskExample() {
         Unit attacker = at(1, 2);
         Unit target = at(0, 0);
 
         List<Edge> path = finder.getTargetPath(attacker, target, List.of(attacker, target));
 
-        assertEquals(3, path.size());
-        assertConnected(path, attacker, target);
+        assertEquals(List.of("1:2", "0:1", "0:0"), cells(path));
     }
 
     @Test
