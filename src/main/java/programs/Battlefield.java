@@ -7,4 +7,8 @@ final class Battlefield {
 
     private Battlefield() {
     }
+
+    static boolean contains(int x, int y) {
+        return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT;
+    }
 }

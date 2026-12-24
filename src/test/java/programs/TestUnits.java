@@ -19,4 +19,10 @@ final class TestUnits {
     static Unit at(int x, int y) {
         return unit("Unit " + x + ":" + y, 10, 1, 10, x, y);
     }
+
+    static Unit deadAt(int x, int y) {
+        Unit unit = at(x, y);
+        unit.setAlive(false);
+        return unit;
+    }
 }
