@@ -25,4 +25,8 @@ final class TestUnits {
         unit.setAlive(false);
         return unit;
     }
+
+    static Unit fighter(String name, int health, int attack) {
+        return unit(name, health, attack, 10, 0, 0);
+    }
 }

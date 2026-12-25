@@ -1,0 +1,111 @@
+package programs;
+
+import com.battle.heroes.army.Army;
+import com.battle.heroes.army.Unit;
+import com.battle.heroes.army.programs.PrintBattleLog;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static programs.TestUnits.fighter;
+
+class SimulateBattleImplTest {
+
+    private final List<String> journal = new ArrayList<>();
+    private final List<Unit[]> log = new ArrayList<>();
+    private final PrintBattleLog printer = (attacker, target) -> log.add(new Unit[]{attacker, target});
+
+    private void battle(List<Unit> playerUnits, List<Unit> computerUnits) throws InterruptedException {
+        battle(new SimulateBattleImpl(printer), playerUnits, computerUnits);
+    }
+
+    private void battle(SimulateBattleImpl simulator, List<Unit> playerUnits,
+                        List<Unit> computerUnits) throws InterruptedException {
+        Army player = new Army(playerUnits);
+        Army computer = new Army(computerUnits);
+        for (Unit unit : playerUnits) {
+            unit.setProgram(new ScriptedProgram(unit, player, computer, journal));
+        }
+        for (Unit unit : computerUnits) {
+            unit.setProgram(new ScriptedProgram(unit, computer, player, journal));
+        }
+        simulator.simulate(player, computer);
+    }
+
+    private static List<Unit> units(Unit... units) {
+        return new ArrayList<>(List.of(units));
+    }
+
+    @Test
+    void strongerUnitsMoveFirstAndArmiesTakeTurns() throws InterruptedException {
+        battle(units(fighter("P weak", 6, 1), fighter("P strong", 6, 3)),
+                units(fighter("C strong", 6, 2), fighter("C weak", 6, 1)));
+
+        assertEquals(List.of("P strong", "C strong", "P weak", "C weak"), journal.subList(0, 4));
+    }
+
+    @Test
+    void killedUnitLosesItsMove() throws InterruptedException {
+        battle(units(fighter("P", 100, 10)),
+                units(fighter("C1", 5, 9), fighter("C2", 100, 1)));
+
+        assertEquals(List.of("P", "C2"), journal.subList(0, 2));
+        assertFalse(journal.contains("C1"));
+    }
+
+    @Test
+    void armyWithoutMovesWaitsForEnemy() throws InterruptedException {
+        battle(units(fighter("P", 50, 1)),
+                units(fighter("C3", 50, 1), fighter("C1", 50, 3), fighter("C2", 50, 2)));
+
+        assertEquals(List.of("P", "C1", "C2", "C3", "P"), journal.subList(0, 5));
+    }
+
+    @Test
+    void battleLastsSeveralRounds() throws InterruptedException {
+        Unit player = fighter("P", 3, 1);
+        Unit computer = fighter("C", 3, 1);
+
+        battle(units(player), units(computer));
+
+        assertEquals(List.of("P", "C", "P", "C", "P"), journal);
+        assertTrue(player.isAlive());
+        assertFalse(computer.isAlive());
+    }
+
+    @Test
+    void everyMoveIsLogged() throws InterruptedException {
+        battle(units(fighter("P1", 8, 2), fighter("P2", 8, 3)),
+                units(fighter("C1", 8, 1), fighter("C2", 8, 4)));
+
+        assertEquals(journal.size(), log.size());
+        for (int i = 0; i < log.size(); i++) {
+            assertEquals(journal.get(i), log.get(i)[0].getName());
+        }
+    }
+
+    @Test
+    void loggerCanBeSetLikeInGame() throws Exception {
+        SimulateBattleImpl simulator = new SimulateBattleImpl();
+        Field field = SimulateBattleImpl.class.getDeclaredField("printBattleLog");
+        field.setAccessible(true);
+        field.set(simulator, printer);
+
+        battle(simulator, units(fighter("P", 2, 1)), units(fighter("C", 1, 1)));
+
+        assertEquals(1, log.size());
+    }
+
+    @Test
+    void emptyArmyMeansNoBattle() throws InterruptedException {
+        battle(units(fighter("P", 10, 1)), units());
+
+        assertTrue(journal.isEmpty());
+        assertTrue(log.isEmpty());
+    }
+}
