@@ -6,11 +6,13 @@ import com.battle.heroes.army.programs.PrintBattleLog;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static programs.TestUnits.fighter;
 
@@ -79,6 +81,18 @@ class SimulateBattleImplTest {
     }
 
     @Test
+    void severalUnitsDieInOneRound() throws InterruptedException {
+        Unit first = fighter("C1", 5, 1);
+        Unit second = fighter("C2", 5, 1);
+
+        battle(units(fighter("P1", 10, 5), fighter("P2", 10, 5)), units(first, second));
+
+        assertEquals(List.of("P1", "C2", "P2"), journal);
+        assertFalse(first.isAlive());
+        assertFalse(second.isAlive());
+    }
+
+    @Test
     void everyMoveIsLogged() throws InterruptedException {
         battle(units(fighter("P1", 8, 2), fighter("P2", 8, 3)),
                 units(fighter("C1", 8, 1), fighter("C2", 8, 4)));
@@ -107,5 +121,21 @@ class SimulateBattleImplTest {
 
         assertTrue(journal.isEmpty());
         assertTrue(log.isEmpty());
+    }
+
+    @Test
+    void bigArmiesAreSimulatedFast() {
+        List<Unit> players = new ArrayList<>();
+        List<Unit> computers = new ArrayList<>();
+        for (int i = 0; i < 5000; i++) {
+            players.add(fighter("P" + i, 10, 1 + i % 5));
+            computers.add(fighter("C" + i, 10, 1 + i % 4));
+        }
+
+        assertTimeoutPreemptively(Duration.ofSeconds(10), () -> battle(players, computers));
+
+        boolean playersAlive = players.stream().anyMatch(Unit::isAlive);
+        boolean computersAlive = computers.stream().anyMatch(Unit::isAlive);
+        assertTrue(playersAlive != computersAlive);
     }
 }
