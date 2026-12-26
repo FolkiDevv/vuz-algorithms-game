@@ -20,7 +20,7 @@ public class SuitableForAttackUnitsFinderImpl implements SuitableForAttackUnitsF
                 continue;
             }
             for (Unit unit : row) {
-                if (unit == null) {
+                if (unit == null || !unit.isAlive()) {
                     continue;
                 }
                 int y = unit.getyCoordinate();

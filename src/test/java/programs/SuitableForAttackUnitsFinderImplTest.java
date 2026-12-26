@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static programs.TestUnits.at;
+import static programs.TestUnits.deadAt;
 
 class SuitableForAttackUnitsFinderImplTest {
 
@@ -60,6 +61,24 @@ class SuitableForAttackUnitsFinderImplTest {
 
         assertEquals(Battlefield.HEIGHT, suitable.size());
         assertTrue(suitable.stream().allMatch(unit -> unit.getxCoordinate() == 24));
+    }
+
+    @Test
+    void deadUnitDoesNotCoverUnitBehind() {
+        Unit behind = at(25, 4);
+
+        List<Unit> suitable = finder.getSuitableUnits(
+                List.of(List.of(deadAt(24, 4)), List.of(behind), List.of()), false);
+
+        assertEquals(List.of(behind), suitable);
+    }
+
+    @Test
+    void deadUnitIsNotSuitable() {
+        List<Unit> suitable = finder.getSuitableUnits(
+                List.of(List.of(deadAt(0, 1)), List.of(), List.of(deadAt(2, 8))), true);
+
+        assertTrue(suitable.isEmpty());
     }
 
     @Test
