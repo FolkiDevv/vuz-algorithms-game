@@ -34,14 +34,19 @@ public class SimulateBattleImpl implements SimulateBattle {
             round++;
             player.startRound();
             computer.startRound();
-            playRound(player, computer);
+            boolean anyHit = playRound(player, computer);
             System.out.println("Round " + round + " is over. Player units: " + player.aliveCount()
                     + ", computer units: " + computer.aliveCount());
+            if (!anyHit) {
+                System.out.println("No unit can reach an enemy, battle is stopped");
+                break;
+            }
         }
         System.out.println("Battle is over!");
     }
 
-    private void playRound(Squad player, Squad computer) throws InterruptedException {
+    private boolean playRound(Squad player, Squad computer) throws InterruptedException {
+        boolean anyHit = false;
         boolean playerTurn = true;
         while (player.hasAlive() && computer.hasAlive()) {
             Squad attackers = playerTurn ? player : computer;
@@ -58,10 +63,12 @@ public class SimulateBattleImpl implements SimulateBattle {
                 printBattleLog.printBattleLog(unit, target);
             }
             if (target != null) {
+                anyHit = true;
                 defenders.registerHit(target);
             }
             playerTurn = attackers != player;
         }
+        return anyHit;
     }
 
     private static final class Squad {

@@ -10,16 +10,21 @@ import java.util.List;
 final class ScriptedProgram extends Program {
 
     private final List<String> journal;
+    private final boolean passive;
     private int cursor;
 
-    ScriptedProgram(Unit unit, Army allyArmy, Army enemyArmy, List<String> journal) {
+    ScriptedProgram(Unit unit, Army allyArmy, Army enemyArmy, List<String> journal, boolean passive) {
         super(unit, allyArmy, enemyArmy, new GameSpeedUtil(0));
         this.journal = journal;
+        this.passive = passive;
     }
 
     @Override
     public Unit attack() {
         journal.add(unit.getName());
+        if (passive) {
+            return null;
+        }
         List<Unit> enemies = enemyArmy.getUnits();
         while (cursor < enemies.size() && !enemies.get(cursor).isAlive()) {
             cursor++;
