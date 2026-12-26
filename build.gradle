@@ -24,3 +24,8 @@ tasks.withType(JavaCompile).configureEach {
 test {
     useJUnitPlatform()
 }
+
+jar {
+    archiveFileName = 'heroes_student_task.jar'
+    destinationDirectory = layout.projectDirectory.dir('jars')
+}
